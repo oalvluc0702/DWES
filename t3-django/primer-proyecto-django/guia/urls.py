@@ -17,10 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from bares import views
+from debug_toolbar.toolbar import debug_toolbar_urls
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", views.portada, name="portada"),
     path("inspector/", views.inspector, name="inspector"),
     path("bares/", include("bares.urls"))
     
-]
+] + debug_toolbar_urls()

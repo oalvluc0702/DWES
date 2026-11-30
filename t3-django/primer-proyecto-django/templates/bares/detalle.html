@@ -10,7 +10,15 @@
     
 <p>Bar económico.</p>
 {% else %}
-    
+{% for otros in otrosBares%}
+    {% if bar.nombre != otros.nombre%}
+<h1>{{ otros.nombre }}</h1>
+<p>Barrio: {{ otros.barrio }}</p>
+<p>Especialidad: {{ otros.especialidad }}</p>
+<p>Precio medio: {{ otros.precio }} €</p>
+<p>Fundado en : {{otros.fundado}}</p>
+    {% endif %}
+{% endfor %}
 <p>Para darse un homenaje.</p>
 {% endif %}
 <p><a href="{% url 'listado' %}">Volver al listado</a></p>
