@@ -85,3 +85,19 @@ def plato(request: HttpRequest, pk: int):
             )
     
     return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+def sugerir(request: HttpRequest):
+    valores = {"nombre": "", "barrio": "", "precio": "", "comentario": ""}
+    errores = []
+    resumen = None
+    if request.method == "POST":
+        # El cliente ha enviado el formulario: proce
+        pass
+    else:
+        # es la primera peticion GET.
+        pass
+def validar_sugerencia(valores):
+    errores = []
+    if valores["nombre"]:
+        errores.append("Escribe el nombre del bar")
+    if valores["barrio"] not in BARRIOS:
+        errores.append("El barrio no existe")
