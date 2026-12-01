@@ -6,13 +6,14 @@ from . import datos
 
 
 
-def detalle(request: HttpResponse, pk: int):
+def detalle(request: HttpRequest, pk: int):
     
     bar = datos.obtener_bar(pk)
-    otros_barrios = datos.bares_por_barrio(bar["barrio"])
     if bar is None:
         return HttpResponseNotFound("No hay ningún bar con ese identificador.")
     
+    otros_barrios = datos.bares_por_barrio(bar["barrio"])
+
     return render(request, "bares/detalle.html", {"bar": bar,
                                                   "otrosBares": otros_barrios})
     

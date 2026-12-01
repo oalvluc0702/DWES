@@ -2,6 +2,13 @@ import json
 from pathlib import Path
 """
 DATOS CON LOS QUE VAN A TRABAJAR
+si añades más toda la página se actualiza sin meterlo a fuego.
+"""
+"""
+ACTIVIDADES 6
+si añades con .append() en el shell algún barrio en el runserver no se verá reflejado porque son diferentes servicios con 
+memorias diferentes, por eso luego es importante la persistencia, para que los usuarios vean todos los mismos datos
+
 """
 RUTA_DATOS = Path(__file__).parent / "bares.json"
 
@@ -36,13 +43,13 @@ def buscar_bares(termino: str) -> list[dict]:
         La comparación ignora mayúsculas y minúsculas.
     """
     
-    termino = termino.casefold()
+    termino = normalizar(termino)
     
     resultados = []
     
     for bar in BARES:
         
-        if termino in bar["nombre"].casefold():
+        if termino in normalizar(bar["nombre"]):
             
             resultados.append(bar)
     
@@ -58,3 +65,11 @@ def bares_por_barrio(barrio: str) -> list[dict]:
         if bar["barrio"].casefold() == barrio.casefold():
             lista.append(bar)
     return lista
+def normalizar(texto:str) -> str:
+    """la función normalizar recibe un texto que es un string y devuelve el mismo texto pero normalizado
+    uso la funcion str.maketrans que hace una tabla de transformaciones, usado también en idiomas.
+    y con esa misma tabla con la función .translate() de los str cambia los caracteres del origen por el destino.
+    """
+    tabla_reemplazos = str.maketrans("áéíóú","aeiou")
+    texto = texto.strip().casefold().translate(tabla_reemplazos)
+    return texto

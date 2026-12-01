@@ -5,10 +5,11 @@
 
 <ul>
     {% for bar in bares %}
+    <h2>{{bar.nombre}}</h2>
         <li>
-            <a href="{% url 'detalle' bar.id %}">{{bar.nombre}}</a>- {{bar.especialidad}}
+            <a href="{% url 'detalle' bar.id %}">{{bar.nombre}}</a> - Especialidad: {{bar.especialidad}}
         </li>
-        <li> {{bar.nombre}} - {{bar.barrio}} </li>
+        <li> Barrio: {{bar.barrio}} </li>
     {% empty %}
 
         <li>Aun no hay bares</li>
