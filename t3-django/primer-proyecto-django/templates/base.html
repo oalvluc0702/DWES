@@ -11,6 +11,10 @@
     <header>
         
     <a href="{% url 'portada' %}">De tapeo por Cádiz</a>
+    <form method="get" action="{% url "buscar" %}">
+        <input type="search" name="q" placeholder="Buscar bares..." value="{{ q }}">
+        
+    </form>
         
     <nav>
             

@@ -5,6 +5,12 @@
     <form action="{% url 'buscar' %}" method="get">
         <label for="q"> Término de búsqueda</label>
         <input type="text" name="q" id="q" value="{{ q }}">
+        <label for="barrio">Barrio:</label>
+        <select name="barrio" id="barrio">
+            {% for barrio in barrios  %}
+            <option value="{{barrio}}">{{barrio}}</option>
+            {% endfor %}
+        </select>
         <button type="submit">Buscar</button>
     </form>
     

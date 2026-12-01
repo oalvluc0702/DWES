@@ -52,15 +52,18 @@ def buscar(request):
     #valores: list[str]= request.GET.getlist("q")
     
     #termino = valores[0].casefold() if valores else ""
-    termino = request.GET.get("q","").strip()
     
+    barrios = datos.listar_barrios()
+    termino = request.GET.get("q","").strip()
+    barrio = request.GET.get("barrio","").strip()
     if termino:
-        resultados = datos.buscar_bares(termino)
+        resultados = datos.buscar_bares(termino,barrio)
     else:
         resultados = datos.listar_bares()
 
     contexto = {"resultados": resultados,
-                "q": termino}
+                "q": termino,
+                "barrios": barrios}
 
     """  
     return HttpResponse(

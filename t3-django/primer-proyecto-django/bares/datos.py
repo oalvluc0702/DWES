@@ -26,6 +26,12 @@ def listar_bares() -> list[dict]:
     
     return BARES
 
+def listar_barrios() ->list[str]:
+    lista = set()
+    for bar in BARES:
+        lista.add(bar["barrio"].strip())
+    return sorted(lista)
+
 def obtener_bar(identificador: int) -> dict | None:
     """Devuelve el bar con ese identificador, o None si no existe."""
     
@@ -37,20 +43,21 @@ def obtener_bar(identificador: int) -> dict | None:
     
     return None
 
-def buscar_bares(termino: str) -> list[dict]:
+def buscar_bares(termino: str, barrio: str) -> list[dict]:
     """Devuelve los bares cuyo nombre contiene el término.
 
         La comparación ignora mayúsculas y minúsculas.
     """
     
     termino = normalizar(termino)
-    
+    barrio = normalizar(barrio)
     resultados = []
     
     for bar in BARES:
-        
-        if termino in normalizar(bar["nombre"]):
-            
+        coincide_termino = (termino in normalizar(bar["nombre"])
+                            or termino in normalizar(bar["especialidad"]))
+        coincide_barrio = barrio in normalizar(bar["barrio"])
+        if coincide_termino and coincide_barrio:
             resultados.append(bar)
     
     return resultados
