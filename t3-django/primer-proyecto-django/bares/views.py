@@ -1,6 +1,7 @@
-from django.shortcuts import render
-from django.http import HttpResponse, HttpRequest, HttpResponseNotFound
+from django.shortcuts import render, redirect
+from django.http import HttpResponse, HttpRequest, HttpResponseNotFound, Http404
 from django.utils.html import escape
+
 from . import datos
 # Create your views here.
 
@@ -10,7 +11,7 @@ def detalle(request: HttpRequest, pk: int):
     
     bar = datos.obtener_bar(pk)
     if bar is None:
-        return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+        raise Http404("No hay ningún bar con ese identificador.")
     
     otros_barrios = datos.bares_por_barrio(bar["barrio"])
 
@@ -89,19 +90,79 @@ def plato(request: HttpRequest, pk: int):
             )
     
     return HttpResponseNotFound("No hay ningún bar con ese identificador.")
-def sugerir(request: HttpRequest):
+def sugerir(request):
+    
     valores = {"nombre": "", "barrio": "", "precio": "", "comentario": ""}
+    
     errores = []
+    
     resumen = None
+
+    
     if request.method == "POST":
-        # El cliente ha enviado el formulario: proce
-        pass
-    else:
-        # es la primera peticion GET.
-        pass
+        
+        valores["nombre"] = request.POST.get("nombre", "").strip()
+        
+        valores["barrio"] = request.POST.get("barrio", "").strip()
+        
+        valores["precio"] = request.POST.get("precio", "").strip()
+        
+        valores["comentario"] = request.POST.get("comentario", "").strip()
+
+        
+        errores = validar_sugerencia(valores)
+
+        
+        if not errores:
+            
+            return redirect("sugerencia_enviada")
+            
+
+
+    
+    contexto = {
+        
+        "valores": valores,
+                
+        "errores": errores,
+                
+        "resumen": resumen,
+                
+        "barrios": datos.BARRIOS,
+    
+}
+    
+    return render(request, "bares/sugerir.html", contexto)
 def validar_sugerencia(valores):
+    """Devuelve la lista de errores de una sugerencia; 
+        vacía si es válida."""
+    
     errores = []
-    if valores["nombre"]:
-        errores.append("Escribe el nombre del bar")
-    if valores["barrio"] not in BARRIOS:
-        errores.append("El barrio no existe")
+
+    
+    if valores["nombre"] == "":
+        
+        errores.append("Escribe el nombre del bar.")
+
+    
+    if valores["barrio"] not in datos.BARRIOS:
+        
+        errores.append("Elige un barrio de la lista.")
+
+    
+    try:
+        
+        precio = float(valores["precio"].replace(",", "."))
+    
+    except ValueError:
+        
+        precio = None
+    
+    if precio is None or not 1 <= precio <= 100:
+        
+        errores.append("El precio medio debe ser un número entre 1 y 100.")
+
+    
+    return errores
+def sugerencia_enviada(request: HttpRequest):
+    return render(request, "bares/sugerencia_enviada.html")

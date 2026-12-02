@@ -10,6 +10,7 @@ si añades con .append() en el shell algún barrio en el runserver no se verá r
 memorias diferentes, por eso luego es importante la persistencia, para que los usuarios vean todos los mismos datos
 
 """
+BARRIOS = ["La Viña", "El Pópulo", "Santa María"]
 RUTA_DATOS = Path(__file__).parent / "bares.json"
 
 with RUTA_DATOS.open(encoding="utf-8") as fichero:
@@ -43,20 +44,22 @@ def obtener_bar(identificador: int) -> dict | None:
     
     return None
 
-def buscar_bares(termino: str, barrio: str) -> list[dict]:
+def buscar_bares(termino: str, barrio : str = None) -> list[dict]:
     """Devuelve los bares cuyo nombre contiene el término.
 
         La comparación ignora mayúsculas y minúsculas.
     """
     
     termino = normalizar(termino)
-    barrio = normalizar(barrio)
+    barrio = normalizar(barrio) if barrio else None
+    
     resultados = []
     
     for bar in BARES:
         coincide_termino = (termino in normalizar(bar["nombre"])
                             or termino in normalizar(bar["especialidad"]))
-        coincide_barrio = barrio in normalizar(bar["barrio"])
+        
+        coincide_barrio = barrio is None or barrio in normalizar(bar["barrio"])
         if coincide_termino and coincide_barrio:
             resultados.append(bar)
     

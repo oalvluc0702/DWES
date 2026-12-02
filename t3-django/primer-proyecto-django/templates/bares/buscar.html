@@ -7,6 +7,7 @@
         <input type="text" name="q" id="q" value="{{ q }}">
         <label for="barrio">Barrio:</label>
         <select name="barrio" id="barrio">
+            <option value="">Selecciona un barrio</option>
             {% for barrio in barrios  %}
             <option value="{{barrio}}">{{barrio}}</option>
             {% endfor %}
