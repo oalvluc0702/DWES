@@ -1,0 +1,14 @@
+{% extends 'base.html'%}
+{% block titulo%} Portada - De tapeo por cádiz {%endblock%}
+{% block contenido %}
+    <h1> Portada </h1>
+    <h2> Hay {{ bares | length}} bares disponibles</h2>
+    <ul>
+        <li> Bares por barrio: </li>
+        {% for barrio, numero in contador.items %}
+            <li> {{barrio}} - {{numero}} bares </li>
+        {%empty%}
+            <li> No hay bares </li>
+        {% endfor %}
+    </ul>
+{%endblock%}
