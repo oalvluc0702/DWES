@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>{% block titulo %}De tapeo por Cádiz{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'portada' %}">De tapeo por Cádiz</a>
+        <nav>
+            <a href="{% url 'listado' %}">Bares</a>
+            <a href="{% url 'inspector' %}">Inspector</a>
+            <a href="{% url 'buscar' %}"> Buscar</a>
+            <form action="{% url 'buscar' %}" method="get">
+                <label for="q"> Término de búsqueda </label>
+                <input type="text" name="q" id="q" value="{{ q }}">
+                <button type="submit"> Buscar </button>
+            </form>
+        </nav>
+    </header>
+    <main>
+    {% block contenido %}
+    {% endblock %}
+    </main>
+</body>
+</html>
