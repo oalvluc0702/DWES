@@ -30,6 +30,7 @@ def validar_sugerencia(valores):
 def listar_barrios():
     """Barrios sin repetir, ordenados."""
     return sorted({bar["barrio"] for bar in BARES})
+
 BARRIOS = listar_barrios()
 
 def normalizador(texto: str) -> str:
