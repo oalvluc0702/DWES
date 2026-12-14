@@ -5,7 +5,16 @@ from django.utils.html import escape
 from . import datos
 # Create your views here.
 
+def leer_visitas(request):
+    try:
+        visitas = request.COOKIES.get("visitas","0")
+        visitas = int(visitas)
+    except ValueError:
+        visitas = 0
 
+    if visitas < 0:
+        visitas = 0
+    return visitas
 
 def detalle(request: HttpRequest, pk: int):
     
@@ -22,30 +31,25 @@ def detalle(request: HttpRequest, pk: int):
 def portada(request: HttpRequest):
     """ al principio los bares viajan escapados y con el safe"""
     barrio = request.COOKIES.get("barrio","")
-    visitas = request.COOKIES.get("visitas","0")
 
     if barrio not in datos.BARRIOS:
             #la cookie viene del cliente: puede faltar o traer cualquier cosa.
             barrio = ""
     
-    try:
-        visitas_entero = int(visitas)
-    except ValueError:
-        visitas_entero = 0
-
-    visitas_entero += 1
-
+    visitas = leer_visitas(request) + 1
 
     contexto = {"bares": datos.listar_bares(),
                 "barrios":datos.BARRIOS,
                 "barrio": barrio,
                 "bares_barrio":datos.bares_por_barrio(barrio),
-                "visitas":visitas_entero}
+                "visitas": visitas}
     respuesta = render(request,"bares/portada.html",contexto)
 
-    respuesta.set_cookie("visitas",visitas_entero,max_age=datos.UN_MES, httponly=True,samesite="Lax")
+    respuesta.set_cookie("visitas",str(visitas),max_age=datos.UN_MES, httponly=True,samesite="Lax")
 
     return respuesta
+
+
 
 def listado(request):
     """ Cuando no tiene el safe los caracteres no se escapan por lo cual es como si estuvieran con los caracteres tal cual los metes y el navegador los interpreta como etiquetas si fuera el caso, y cuando pones el safe los caracteres llegan escapados, por lo cual ya no contarían por ejemplo como etiquetas""" 
