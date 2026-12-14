@@ -1,11 +1,44 @@
-{% extends "base.html" %}
-{% block titulo %} Bares - De tapeo por Cádiz {% endblock %}
-{% block contenido %}
-<h1> De tapeo por Cádiz</h1>
-<p>Guía de bares del casco antiguo. numero de bares: {{bares| length}}</p>
-{% for barrio, total in conteo.items %}
-    <p>El barrio: "{{barrio}}" tiene un total de {{total}} bares</p>
-{% empty %}
-    <p>No hay bares todavía</p>
-{% endfor %}
+{% extends "base.html" %} {% block contenido %}
+<p>{{ bares|length }} bares en la guía.</p>
+{% if visitas %}
+<p>Has visitado la portada {{visitas}} veces</p>
+{% endif %}
+{% if barrio %}
+
+<h2>En tu barrio: {{ barrio }}</h2>
+
+<ul>
+  {% for bar in bares_barrio %}
+
+  <li><a href="{% url 'detalle' bar.id %}">{{ bar.nombre }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<form action="{% url 'elegir_barrio' %}" method="post">
+  {% csrf_token %}
+
+  <label for="barrio">Tu barrio</label>
+
+  <select id="barrio" name="barrio">
+    <option value="">Ninguno</option>
+    {% for opcion in barrios %}
+
+    <option
+      value="{{ opcion }}"
+      {%
+      if
+      opcion=""
+      ="barrio"
+      %}selected{%
+      endif
+      %}
+    >
+      {{ opcion }}
+    </option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">Recordar</button>
+</form>
 {% endblock %}

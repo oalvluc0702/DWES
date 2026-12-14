@@ -13,8 +13,11 @@ memorias diferentes, por eso luego es importante la persistencia, para que los u
 BARRIOS = ["La Viña", "El Pópulo", "Santa María"]
 RUTA_DATOS = Path(__file__).parent / "bares.json"
 
+
 with RUTA_DATOS.open(encoding="utf-8") as fichero:
     BARES = json.load(fichero)
+
+UN_MES = 60 * 60 * 24 * 30
 
 def conteo_bares_barrio():
     conteo = {}
@@ -83,3 +86,24 @@ def normalizar(texto:str) -> str:
     tabla_reemplazos = str.maketrans("áéíóú","aeiou")
     texto = texto.strip().casefold().translate(tabla_reemplazos)
     return texto
+
+def elegir_barrio(request):
+    
+    if request.method != "POST":
+            
+        return HttpResponseNotAllowed(["POST"])
+
+    
+    barrio = request.POST.get("barrio", "")
+    
+    respuesta = redirect("portada")
+    
+    if barrio in datos.BARRIOS:
+            
+        respuesta.set_cookie("barrio", barrio, max_age=datos.UN_MES, httponly=True, samesite="Lax")
+        
+    else:
+            
+        respuesta.delete_cookie("barrio")
+        
+    return respuesta

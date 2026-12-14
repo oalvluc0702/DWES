@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponse, HttpRequest, HttpResponseNotFound, Http404
+from django.http import HttpResponse, HttpRequest, HttpResponseNotFound, Http404, HttpResponseNotAllowed
 from django.utils.html import escape
 
 from . import datos
@@ -21,14 +21,37 @@ def detalle(request: HttpRequest, pk: int):
 
 def portada(request: HttpRequest):
     """ al principio los bares viajan escapados y con el safe"""
+    barrio = request.COOKIES.get("barrio","")
+    visitas = request.COOKIES.get("visitas","0")
+
+    if barrio not in datos.BARRIOS:
+            #la cookie viene del cliente: puede faltar o traer cualquier cosa.
+            barrio = ""
+    
+    try:
+        visitas_entero = int(visitas)
+    except ValueError:
+        visitas_entero = 0
+
+    visitas_entero += 1
+
+
     contexto = {"bares": datos.listar_bares(),
-                "conteo": datos.conteo_bares_barrio()}
-    return render(request, "bares/portada.html",contexto)
+                "barrios":datos.BARRIOS,
+                "barrio": barrio,
+                "bares_barrio":datos.bares_por_barrio(barrio),
+                "visitas":visitas_entero}
+    respuesta = render(request,"bares/portada.html",contexto)
+
+    respuesta.set_cookie("visitas",visitas_entero,max_age=datos.UN_MES, httponly=True,samesite="Lax")
+
+    return respuesta
 
 def listado(request):
     """ Cuando no tiene el safe los caracteres no se escapan por lo cual es como si estuvieran con los caracteres tal cual los metes y el navegador los interpreta como etiquetas si fuera el caso, y cuando pones el safe los caracteres llegan escapados, por lo cual ya no contarían por ejemplo como etiquetas""" 
-    contexto = {"bares": datos.listar_bares()}
+    contexto = {"bares":datos.listar_bares()}
     return render(request, "bares/listado.html", contexto)
+
 
 def inspector(request : HttpRequest):
     """ aparece mi IP de localhost porque es desde donde estoy realizando la petición y el host es localhost:8000 porque es hacia donde estoy realizando la petición """
@@ -166,3 +189,24 @@ def validar_sugerencia(valores):
     return errores
 def sugerencia_enviada(request: HttpRequest):
     return render(request, "bares/sugerencia_enviada.html")
+
+def elegir_barrio(request):
+    
+    if request.method != "POST":
+            
+        return HttpResponseNotAllowed(["POST"])
+
+    
+    barrio = request.POST.get("barrio", "")
+    
+    respuesta = redirect("portada")
+    
+    if barrio in datos.BARRIOS:
+            
+        respuesta.set_cookie("barrio", barrio, max_age=datos.UN_MES, httponly=True, samesite="Lax")
+        
+    else:
+            
+        respuesta.delete_cookie("barrio")
+        
+    return respuesta
