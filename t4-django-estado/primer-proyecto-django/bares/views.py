@@ -141,7 +141,7 @@ def sugerir(request):
 
         
         if not errores:
-            
+            request.session["ultima_sugerencia"] = valores["nombre"]
             return redirect("sugerencia_enviada")
             
 
@@ -192,7 +192,8 @@ def validar_sugerencia(valores):
     
     return errores
 def sugerencia_enviada(request: HttpRequest):
-    return render(request, "bares/sugerencia_enviada.html")
+    contexto = {"nombre": request.session.get("ultima_sugerencia","")}
+    return render(request, "bares/sugerencia_enviada.html", contexto)
 
 def elegir_barrio(request):
     
