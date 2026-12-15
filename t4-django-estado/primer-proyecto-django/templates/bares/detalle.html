@@ -23,5 +23,16 @@
     <p>No hay bares en ese barrio</p>
 {% endfor %}
 </ul>
+
+<form action="{% url 'alternar_favorito' bar.id %}" method="post">
+    {% csrf_token %}
+    {% if es_favorito %}
+        <p>Está entre tus favoritos.</p>
+        <button type="submit">Quitar de favoritos</button>
+    {% else %}
+        <button type="submit">Añadir a favoritos</button>
+    {% endif %}
+</form>
+
 <p><a href="{% url 'listado' %}">Volver al listado</a></p>
 {% endblock %}

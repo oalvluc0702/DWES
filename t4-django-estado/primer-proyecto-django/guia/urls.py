@@ -22,6 +22,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", views.portada, name="portada"),
     path("inspector/", views.inspector, name="inspector"),
-    path("bares/", include("bares.urls"))
+    path("bares/", include("bares.urls")),
+    path("favoritos/", views.favoritos, name="favoritos"),
     
 ] + debug_toolbar_urls()

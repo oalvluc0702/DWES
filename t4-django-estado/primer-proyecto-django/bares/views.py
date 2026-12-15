@@ -21,12 +21,37 @@ def detalle(request: HttpRequest, pk: int):
     bar = datos.obtener_bar(pk)
     if bar is None:
         raise Http404("No hay ningún bar con ese identificador.")
-    
+    favoritos = request.session.get("favoritos",[])
     otros_barrios = datos.bares_por_barrio(bar["barrio"])
-
-    return render(request, "bares/detalle.html", {"bar": bar,
-                                                  "otrosBares": otros_barrios})
+    contexto = {"bar": bar,
+                "otrosBares": otros_barrios,                                  "es_favorito": pk in favoritos}
+                
+    return render(request, "bares/detalle.html", contexto )
     
+def alternar_favorito(request:  HttpRequest,pk: int):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    
+    if datos.obtener_bar(pk) is None:
+        raise Http404("No hay ningún bar con ese identificador.")
+
+    favoritos = request.session.get("favoritos",[])
+
+    if pk in favoritos:
+        favoritos.remove(pk)
+    else:
+        favoritos.append(pk)
+
+    request.session["favoritos"] = favoritos
+    return redirect("detalle", pk=pk)
+
+def favoritos(request):
+    bares = []
+    for identificador in request.session.get("favoritos", []):
+        bar = datos.obtener_bar(identificador)
+        if bar is not None:
+            bares.append(bar)
+    return render(request, "bares/favoritos.html", {"bares": bares})
 
 def portada(request: HttpRequest):
     """ al principio los bares viajan escapados y con el safe"""

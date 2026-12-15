@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Favoritos — De tapeo por Cádiz{% endblock %}
+
+{% block contenido %}
+<h1>Tus favoritos</h1>
+<ul>
+{% for bar in bares %}
+    <li><a href="{% url 'detalle' bar.id %}">{{ bar.nombre }}</a> — {{ bar.barrio }}</li>
+{% empty %}
+    <li>Todavía no has marcado ningún bar.</li>
+{% endfor %}
+</ul>
+{% endblock %}
