@@ -240,3 +240,21 @@ def elegir_barrio(request):
         respuesta.delete_cookie("barrio")
         
     return respuesta
+
+def vaciar_favoritos(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    try:
+        clave = int(request.POST.get("clave", ""))
+    except ValueError:
+        return redirect("favoritos")
+
+    favs = request.session.get("favoritos", [])
+
+    if clave in favs:
+        favs.remove(clave)
+        request.session["favoritos"] = favs
+
+    return redirect("favoritos")
+    

@@ -11,4 +11,14 @@
     <li>Todavía no has marcado ningún bar.</li>
 {% endfor %}
 </ul>
+<form action="{% url 'vaciar_favoritos' %}" method="POST">
+    {% csrf_token %}
+    <select name="clave" id="clave">
+        <option value="">Ninguno</option>
+        {% for bar in bares %}
+            <option value="{{ bar.id }}">{{ bar.nombre }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Vaciar Favorito</button>
+</form>
 {% endblock %}

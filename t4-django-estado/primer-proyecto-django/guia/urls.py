@@ -24,5 +24,5 @@ urlpatterns = [
     path("inspector/", views.inspector, name="inspector"),
     path("bares/", include("bares.urls")),
     path("favoritos/", views.favoritos, name="favoritos"),
-    
+    path("favoritos/vaciar_favoritos",views.vaciar_favoritos, name="vaciar_favoritos"),
 ] + debug_toolbar_urls()
