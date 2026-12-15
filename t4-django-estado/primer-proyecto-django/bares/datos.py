@@ -86,24 +86,3 @@ def normalizar(texto:str) -> str:
     tabla_reemplazos = str.maketrans("áéíóú","aeiou")
     texto = texto.strip().casefold().translate(tabla_reemplazos)
     return texto
-
-def elegir_barrio(request):
-    
-    if request.method != "POST":
-            
-        return HttpResponseNotAllowed(["POST"])
-
-    
-    barrio = request.POST.get("barrio", "")
-    
-    respuesta = redirect("portada")
-    
-    if barrio in datos.BARRIOS:
-            
-        respuesta.set_cookie("barrio", barrio, max_age=datos.UN_MES, httponly=True, samesite="Lax")
-        
-    else:
-            
-        respuesta.delete_cookie("barrio")
-        
-    return respuesta
